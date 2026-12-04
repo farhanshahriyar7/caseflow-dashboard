@@ -72,7 +72,6 @@ const bengaliCopy: Record<string, string> = {
   "Preview indicators only; authentication is not connected.": "এগুলো শুধু প্রিভিউ সংকেত; সাইন-ইন সংযুক্ত নয়।",
   "Admin dashboard preview is active": "অ্যাডমিন ড্যাশবোর্ড প্রিভিউ সক্রিয়",
   "Doctor dashboard preview is available": "চিকিৎসক ড্যাশবোর্ড প্রিভিউ করা যাবে",
-  "Demo role preview": "ডেমো ভূমিকা প্রিভিউ",
   "sample patient records": "টি নমুনা রোগীর রেকর্ড",
   "CASE FILES": "কেস ফাইল",
   "Recent cases": "সাম্প্রতিক কেস",
