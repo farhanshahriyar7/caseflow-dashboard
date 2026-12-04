@@ -154,4 +154,28 @@ describe("Case Desk collapsible sidebar", () => {
     await renderWorkspace("/profile");
     expect(screen.queryByRole("button", { name: "নতুন কেস" })).not.toBeInTheDocument();
   });
+
+  it("previews the Doctor dashboard first and switches to the sample Admin overview", async () => {
+    await renderWorkspace();
+
+    const doctorButton = screen.getByRole("button", { name: "চিকিৎসক" });
+    const adminButton = screen.getByRole("button", { name: "অ্যাডমিন" });
+
+    expect(doctorButton).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("heading", { name: "সুপ্রভাত, মো: আমিরুল ইসলাম প্রামানিক" })).toBeInTheDocument();
+
+    fireEvent.click(adminButton);
+
+    expect(adminButton).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("heading", { name: "স্বাগতম, Md. Farhan Shahriyar" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "চিকিৎসকের ভূমিকা বরাদ্দ" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "কার্যক্রম ও প্রবেশাধিকার" })).toBeInTheDocument();
+    expect(screen.getByText("ডেমো কার্যক্রম · সাইন-ইন রেকর্ড নয়")).toBeInTheDocument();
+
+    fireEvent.click(doctorButton);
+
+    expect(doctorButton).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("heading", { name: "সুপ্রভাত, মো: আমিরুল ইসলাম প্রামানিক" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "স্বাগতম, Md. Farhan Shahriyar" })).not.toBeInTheDocument();
+  });
 });

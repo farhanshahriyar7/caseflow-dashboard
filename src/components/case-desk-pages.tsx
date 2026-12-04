@@ -15,6 +15,7 @@ import {
   Plus,
   Save,
   Search,
+  ShieldCheck,
   UserRound,
   UsersRound,
 } from "lucide-react";
@@ -173,7 +174,38 @@ function CaseTable({ records, query }: { records: CaseRecord[]; query: string })
   );
 }
 
+type DashboardPreviewRole = "doctor" | "admin";
+
+const demoDoctorAssignments = [
+  { name: "মো: আমিরুল ইসলাম প্রামানিক", practice: "Popular Homeo Hall" },
+];
+
 export function OverviewPage() {
+  const [previewRole, setPreviewRole] = useState<DashboardPreviewRole>("doctor");
+  const { t } = useCaseDeskLanguage();
+
+  return (
+    <>
+      <section className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border/70 pb-4" aria-label={t("Demo role preview")}>
+        <div className="min-w-0">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">{t("DEMO ROLE PREVIEW")}</p>
+          <p className="mt-1 max-w-xl text-xs leading-5 text-muted-foreground">{t("Choose a dashboard to preview. This is not a sign-in.")}</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1 rounded-md border border-border bg-card/80 p-1" role="group" aria-label={t("Choose dashboard role")}>
+          <Button type="button" size="sm" variant={previewRole === "doctor" ? "secondary" : "ghost"} aria-pressed={previewRole === "doctor"} onClick={() => setPreviewRole("doctor")} className="h-9 px-3">
+            <UserRound aria-hidden="true" /> {t("Doctor")}
+          </Button>
+          <Button type="button" size="sm" variant={previewRole === "admin" ? "secondary" : "ghost"} aria-pressed={previewRole === "admin"} onClick={() => setPreviewRole("admin")} className="h-9 px-3">
+            <ShieldCheck aria-hidden="true" /> {t("Admin")}
+          </Button>
+        </div>
+      </section>
+      {previewRole === "doctor" ? <DoctorOverview /> : <AdminOverview />}
+    </>
+  );
+}
+
+function DoctorOverview() {
   const { language, t } = useCaseDeskLanguage();
   const { records } = useCaseDeskWorkspace();
   const today = localToday();
@@ -207,6 +239,85 @@ export function OverviewPage() {
         </section>
       </div>
     </>
+  );
+}
+
+function AdminOverview() {
+  const { t } = useCaseDeskLanguage();
+  const { records } = useCaseDeskWorkspace();
+  const today = localToday();
+  const dueCount = records.filter((record) => record.followUpDate && record.followUpDate <= today && record.status !== "Reviewed").length;
+  const openCount = records.filter((record) => record.status !== "Reviewed").length;
+
+  return (
+    <>
+      <PageHeading eyebrow="ADMIN WORKSPACE · DEMO" title="Welcome, Md. Farhan Shahriyar" description="Review workspace totals and role assignments at a glance." />
+      <section className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label={t("Workspace summary")}>
+        <MetricCard label={t("Practitioners")} value={demoDoctorAssignments.length} detail={t("Demo role assignments")} icon={UsersRound} tone="primary" />
+        <MetricCard label={t("Patient records")} value={records.length} detail={t("Sample data only")} icon={FileText} tone="neutral" />
+        <MetricCard label={t("Open cases")} value={openCount} detail={t("Not yet reviewed")} icon={Activity} tone="success" />
+        <MetricCard label={t("Follow-ups due")} value={dueCount} detail={t("Today or overdue")} icon={CalendarDays} tone="warning" />
+      </section>
+
+      <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)]">
+        <section className="min-w-0 overflow-hidden rounded-md border border-border bg-card/95" aria-labelledby="admin-practitioners-heading">
+          <div className="border-b border-border px-5 py-4">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-primary">{t("PRACTITIONER DIRECTORY")}</p>
+            <h2 id="admin-practitioners-heading" className="mt-1 text-base font-semibold">{t("Practitioner assignments")}</h2>
+            <p className="mt-1 text-xs text-muted-foreground">{t("Assigned practitioners in this sample workspace.")}</p>
+          </div>
+          <div className="overflow-x-auto">
+            <Table className="min-w-120">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="pl-5">{t("Practitioner")}</TableHead>
+                  <TableHead>{t("Practice")}</TableHead>
+                  <TableHead className="pr-5">{t("Role")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {demoDoctorAssignments.map((practitioner) => (
+                  <TableRow key={practitioner.name}>
+                    <TableCell className="pl-5">
+                      <span className="block text-sm font-medium">{practitioner.name}</span>
+                      <span className="mt-0.5 block text-[11px] text-muted-foreground">{t("Demo profile")}</span>
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{t(practitioner.practice)}</TableCell>
+                    <TableCell className="pr-5"><Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary">{t("Doctor")}</Badge></TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </section>
+
+        <section className="min-w-0 overflow-hidden rounded-md border border-border bg-card/95" aria-labelledby="admin-activity-heading">
+          <div className="border-b border-border px-5 py-4">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-primary">{t("DEMO ACTIVITY · NOT SIGN-IN LOGS")}</p>
+            <h2 id="admin-activity-heading" className="mt-1 text-base font-semibold">{t("Activity & access")}</h2>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">{t("Preview indicators only; authentication is not connected.")}</p>
+          </div>
+          <div className="divide-y divide-border">
+            <AdminActivityRow icon={ShieldCheck} title={t("Admin dashboard preview is active")} detail={t("Demo role preview")} />
+            <AdminActivityRow icon={UserRound} title={t("Doctor dashboard preview is available")} detail={t("Demo role preview")} />
+            <AdminActivityRow icon={FileText} title={`${records.length} ${t("sample patient records")}`} detail={t("Sample data only")} />
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}
+
+function AdminActivityRow({ icon: Icon, title, detail }: { icon: IconComponent; title: string; detail: string }) {
+  return (
+    <div className="flex items-start gap-3 px-5 py-4">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-accent text-primary"><Icon className="size-4" aria-hidden="true" /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium leading-5">{title}</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">{detail}</p>
+      </div>
+      <Badge variant="outline" className="shrink-0 text-[10px]">{detail}</Badge>
+    </div>
   );
 }
 
