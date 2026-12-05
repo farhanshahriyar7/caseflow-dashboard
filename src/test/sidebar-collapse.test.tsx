@@ -171,6 +171,7 @@ describe("Case Desk collapsible sidebar", () => {
     expect(screen.getByRole("heading", { name: "চিকিৎসকের ভূমিকা বরাদ্দ" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "কার্যক্রম ও প্রবেশাধিকার" })).toBeInTheDocument();
     expect(screen.getByText("ডেমো কার্যক্রম · সাইন-ইন রেকর্ড নয়")).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /মো: আমিরুল ইসলাম প্রামানিক/ })).toHaveTextContent("চিকিৎসক");
 
     fireEvent.click(doctorButton);
 
